@@ -106,9 +106,14 @@ export function createRenderedVertexId(id: VertexId): RenderedVertexId {
   return prefixIdWithType(id) as RenderedVertexId;
 }
 
-/** Maps an EdgeId to a string with the original type prefixed. */
+/**
+ * Maps an EdgeId to a string with the original type prefixed.
+ *
+ * Cytoscape requires IDs to be unique across nodes and edges, but the database
+ * allows a vertex and an edge to share an ID, so edges get their own prefix.
+ */
 export function createRenderedEdgeId(id: EdgeId): RenderedEdgeId {
-  return prefixIdWithType(id) as RenderedEdgeId;
+  return `${EDGE_PREFIX}${prefixIdWithType(id)}` as RenderedEdgeId;
 }
 
 /** Strips the ID type prefix from the given ID and returns the value as a VertexId. */
@@ -126,15 +131,19 @@ export function getVertexIdFromRenderedVertexId(
 
 /** Strips the ID type prefix from the given ID and returns the value as an EdgeId. */
 export function getEdgeIdFromRenderedEdgeId(id: RenderedEdgeId): EdgeId {
-  if (isIdNumber(id)) {
-    return parseInt(stripIdTypePrefix(id)) as EdgeId;
+  const typedId = id.startsWith(EDGE_PREFIX)
+    ? id.slice(EDGE_PREFIX.length)
+    : id;
+  if (isIdNumber(typedId)) {
+    return parseInt(stripIdTypePrefix(typedId)) as EdgeId;
   }
-  if (isIdString(id)) {
-    return stripIdTypePrefix(id) as EdgeId;
+  if (isIdString(typedId)) {
+    return stripIdTypePrefix(typedId) as EdgeId;
   }
-  return String(id) as EdgeId;
+  return String(typedId) as EdgeId;
 }
 
+const EDGE_PREFIX = "(edge)";
 const ID_TYPE_NUM_PREFIX = "(num)";
 const ID_TYPE_STR_PREFIX = "(str)";
 
