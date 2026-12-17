@@ -45,14 +45,20 @@ describe("createRenderedVertexId", () => {
 });
 
 describe("createRenderedEdgeId", () => {
+  it("should not collide with a vertex that has the same id", () => {
+    expect(createRenderedEdgeId(createEdgeId("123"))).not.toBe(
+      createRenderedVertexId(createVertexId("123")),
+    );
+  });
+
   it("should create a rendered edge id out of a string", () => {
     const id = createRenderedEdgeId(createEdgeId("123"));
-    expect(id).toBe("(str)123");
+    expect(id).toBe("(edge)(str)123");
   });
 
   it("should create a rendered edge id out of a number", () => {
     const id = createRenderedEdgeId(createEdgeId(123));
-    expect(id).toBe("(num)123");
+    expect(id).toBe("(edge)(num)123");
   });
 });
 
